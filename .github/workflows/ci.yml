@@ -1,0 +1,97 @@
+name: CI
+
+# Two jobs, in this order on purpose: `audit` looks for known vulnerabilities in every package
+# the deployment ships, and `build` -- the images -- does not start unless it passes. A stack with
+# a known-vulnerable dependency is not something to build and hand to a server.
+#
+# What is audited is the *pinned* stack: `pull-repos.sh` checks out exactly the commits in
+# `repos.lock`, so a red audit is a statement about what a deployment of this commit would run.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Advisories are published against versions that have not changed, so a commit that was clean
+  # yesterday can be vulnerable today with nobody having pushed anything. Once a day, audit only.
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+  # The Release workflow runs all of this again for the tagged commit before it publishes.
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Audit dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      # Every repository in the lock is public and cloned over HTTPS, so this needs no credential.
+      - name: Fetch the pinned component sources
+        run: ./pull-repos.sh
+
+      - uses: actions/setup-python@v7
+        with:
+          # The worker's interpreter, so pip-audit resolves the same wheels the image installs.
+          python-version: "3.13"
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: repos/web-next/.nvmrc
+      # corepack, as the frontend's own Dockerfile and CI get pnpm.
+      - run: corepack enable
+      - run: python -m pip install --quiet pip-audit
+
+      # Each audit below runs even when an earlier one failed (`!cancelled()`), so one run names
+      # every vulnerable package rather than the first. Any failure fails the job.
+      #
+      # **Any advisory fails, whatever its severity.** An exception is a decision, not a default:
+      # it goes into the tool's own ignore list with the advisory id, the reason and a date to look
+      # again -- see "Dependency gate" in AGENTS.md.
+
+      # pip-audit resolves the file the way the image build does, so what these five pins pull in
+      # is audited too.
+      - name: Python packages offered to submissions (worker)
+        if: ${{ !cancelled() }}
+        run: pip-audit -r services/worker/requirements.txt
+
+      - name: Python packages of the monitor
+        if: ${{ !cancelled() }}
+        run: pip-audit -r repos/monitor/requirements.txt
+
+      # --prod: what `pnpm install` puts in the image that serves requests. Development tooling is
+      # the frontend repository's own CI's business.
+      - name: npm packages of the frontend (web-next)
+        if: ${{ !cancelled() }}
+        working-directory: repos/web-next
+        run: pnpm audit --prod
+
+      # --locked audits composer.lock as committed, without installing; --no-dev because the image
+      # runs `composer install --no-dev`. An abandoned package is reported, not failed on: it is a
+      # maintenance fact, not a vulnerability.
+      - name: Composer packages of the API (core-api)
+        if: ${{ !cancelled() }}
+        run: composer audit --locked --no-dev --abandoned=report --working-dir=repos/api
+
+  build:
+    name: Build images
+    needs: audit
+    # The nightly run exists to re-read advisories; it has nothing new to build.
+    if: ${{ github.event_name != 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch the pinned component sources
+        run: ./pull-repos.sh
+      # .env.example is complete enough to interpolate the compose file; nothing here starts a
+      # container, so its placeholder secrets are never used.
+      - name: Build every image of the stack
+        run: docker compose --env-file .env.example build

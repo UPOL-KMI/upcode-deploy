@@ -373,6 +373,26 @@ docker compose up -d
 The `api` container runs `migrations:migrate` on every boot (a no-op if nothing's new), so
 schema updates that ship in a future upstream release apply automatically.
 
+## Releases
+
+A version is a tag `vMAJOR.MINOR.PATCH` on `main`. It names the whole stack, because `repos.lock`
+pins every component, and `CHANGELOG.md` says what each one changed and what a deployer has to do.
+To deploy a version rather than whatever `main` holds:
+
+```bash
+git fetch --tags
+git checkout v1.0.0           # the version to deploy
+./pull-repos.sh
+docker compose build --pull   # --pull: a base image rebuilt under the same tag is picked up
+docker compose up -d
+```
+
+Every push, every pull request and one run a night go through CI (`.github/workflows/ci.yml`):
+the pinned stack's Python, npm and Composer packages are audited for known vulnerabilities, and
+the images are built only if that passes. Pushing a tag runs the same again and then publishes a
+GitHub Release from the changelog. Dependabot (`.github/dependabot.yml`) opens weekly pull requests
+for what this repository pins itself. How a release is cut is in `AGENTS.md`.
+
 ## Backups
 
 Two volumes hold everything that matters: `mysql_data` (the database) and `api_storage`

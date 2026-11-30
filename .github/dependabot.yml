@@ -1,0 +1,104 @@
+# Dependabot opens a pull request when a dependency this repository pins has a newer version.
+#
+# One round a week, Monday morning, so the pull requests arrive together and are read together.
+# Minor and patch updates of one ecosystem come as a single grouped pull request; a major update
+# comes on its own, because it is the one that needs a decision. `cooldown` holds a new release
+# back for a week: most broken or malicious releases are pulled within days of publication.
+# Security updates are a separate GitHub setting, are not subject to the schedule or the cooldown,
+# and arrive as soon as an advisory is published.
+#
+# Every pull request is assigned, which is what makes GitHub notify somebody about it.
+#
+# **What Dependabot cannot see here**, and somebody has to look at by hand:
+#   - `PYTHON_VERSION` and `DOTNET_CHANNEL` in services/worker/Dockerfile (build arguments);
+#   - the components pinned in repos.lock -- each has its own repository and its own dependencies.
+#     CI's audit job reads their lock files, so a vulnerable pin fails CI here, but the pull
+#     request that fixes it belongs to that repository;
+#   - a rebuilt base image under an unchanged tag (`debian:12-slim` today is not last month's).
+#     `docker compose build --pull` picks that up; no pull request will.
+
+version: 2
+updates:
+  # The Python packages the worker offers to submissions.
+  - package-ecosystem: "pip"
+    directory: "/services/worker"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Prague"
+    cooldown:
+      default-days: 7
+    assignees:
+      - "jurja00"
+    commit-message:
+      prefix: "deps(worker)"
+    groups:
+      python-minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # Base images of the images built here.
+  - package-ecosystem: "docker"
+    directories:
+      - "/services/api"
+      - "/services/broker"
+      - "/services/monitor"
+      - "/services/worker"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Prague"
+    cooldown:
+      default-days: 7
+    assignees:
+      - "jurja00"
+    commit-message:
+      prefix: "deps(docker)"
+    ignore:
+      # Debian 12 -> 13 is a migration, not an update: the worker builds Python and isolate
+      # against bookworm's libc and names bookworm's JDK path in its sandbox configuration.
+      - dependency-name: "debian"
+        update-types: ["version-update:semver-major"]
+
+  # Images the compose file runs as published.
+  - package-ecosystem: "docker-compose"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Prague"
+    cooldown:
+      default-days: 7
+    assignees:
+      - "jurja00"
+    commit-message:
+      prefix: "deps(compose)"
+    ignore:
+      # MariaDB stays on 10.11 LTS deliberately -- see "mysql is also pinned" in README.md.
+      - dependency-name: "mariadb"
+        update-types: ["version-update:semver-major"]
+
+  # The actions the workflows in this directory use.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Prague"
+    cooldown:
+      default-days: 7
+    assignees:
+      - "jurja00"
+    commit-message:
+      prefix: "deps(ci)"
+    groups:
+      actions:
+        patterns:
+          - "*"

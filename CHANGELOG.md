@@ -1,0 +1,46 @@
+# Changelog
+
+What changed in the UPolníček deployment, for the person who runs it: each entry says what is
+different and, where it matters, what to do about it.
+
+The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html), read for a deployment rather than a
+library: **major** means an upgrade needs a step beyond `pull`, `build`, `up`; **minor** is a new
+capability; **patch** is fixes and dependency updates. A version is a tag on `main`, and it covers
+the whole stack, because `repos.lock` pins every component to a commit.
+
+History before the first tagged version is in `git log` and `COMPATIBILITY.md`.
+
+## [Unreleased]
+
+### Added
+
+- Python submissions can import `numpy`, `pandas` and `matplotlib`. Rebuild and recreate the
+  worker. An exercise that plots needs a memory limit above 64 MB: a single figure was measured at
+  about 77 MB.
+- `services/worker/requirements.txt` lists, with exact versions, every Python package the worker
+  offers to submissions. To offer another, add it there and rebuild the worker.
+- CI (`.github/workflows/ci.yml`): every push and pull request, and once a night, the pinned stack
+  is audited for known vulnerabilities in its Python, npm and Composer packages; the images are
+  built only when the audit passes.
+- Releases (`.github/workflows/release.yml`): pushing a tag `vX.Y.Z` re-runs CI and publishes a
+  GitHub Release from this file.
+- Dependabot (`.github/dependabot.yml`): weekly pull requests for the worker's Python packages,
+  base images, compose images and GitHub Actions.
+- `AGENTS.md`: the working rules for agents in this repository, including the changelog and
+  release procedure.
+
+### Changed
+
+- The sandbox pins OpenBLAS to one thread (`OPENBLAS_NUM_THREADS=1`). Without it numpy starts a
+  thread per host core and a submission is charged CPU time for all of them -- 1.4 s for three
+  imports on a 15-core machine, against 0.27 s with the pin.
+- The sandbox points `XDG_CACHE_HOME` and `XDG_CONFIG_HOME` into its own `/tmp` and binds
+  `/etc/fonts` read-only, so plotting leaves no cache files beside a submission's outputs and no
+  fontconfig error on its stderr.
+
+### Security
+
+- The worker's Python is 3.13.18 (was 3.13.1, from December 2024), its pip is upgraded at build
+  time, and the image applies pending Debian security updates when built. Build with
+  `docker compose build --pull worker`.
