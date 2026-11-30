@@ -9,9 +9,12 @@ library: **major** means an upgrade needs a step beyond `pull`, `build`, `up`; *
 capability; **patch** is fixes and dependency updates. A version is a tag on `main`, and it covers
 the whole stack, because `repos.lock` pins every component to a commit.
 
-History before the first tagged version is in `git log` and `COMPATIBILITY.md`.
+1.0.0 is the first tagged version. It lists what changed on the day it was cut; everything
+before that is in `git log` and `COMPATIBILITY.md`.
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-11-30
 
 ### Added
 
