@@ -60,6 +60,22 @@ limits:
         DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
         DOTNET_NOLOGO: 1
         DOTNET_CLI_HOME: /box
+        # **One BLAS thread, and CPU time is why.** numpy's OpenBLAS starts one thread per core of
+        # the *host* the moment it is imported, and isolate in cgroup mode charges a submission for
+        # all of them. Measured in this sandbox on a 15-core machine: `import numpy, pandas,
+        # matplotlib` alone cost 1.4 s of CPU time against 0.19 s of wall time, and a small
+        # DataFrame, a 400x400 matrix inversion and one plot cost 3.1 s -- 0.33 s with this line.
+        # So without it the time a solution is charged depends on how many cores the worker
+        # happens to have rather than on what the student wrote, and a limit tuned on one machine
+        # fails correct solutions on another. A submission that wants threads can still start its
+        # own; this only stops a library from doing it behind the student's back.
+        OPENBLAS_NUM_THREADS: 1
+        # matplotlib and fontconfig both write a cache on first use, by default under $HOME --
+        # which is /box, the directory the submission runs in and its outputs are collected from.
+        # /tmp is the sandbox's own scratch mount (below), so the caches go there and a plotting
+        # submission leaves nothing behind but what it saved itself.
+        XDG_CACHE_HOME: /tmp/.cache
+        XDG_CONFIG_HOME: /tmp/.config
     bound-directories:
         - dst: "/tmp"
           mode: "tmp"
@@ -92,6 +108,12 @@ limits:
         # versionless alias under /etc to point at instead.
         - src: "/etc/java-17-openjdk"
           dst: "/etc/java-17-openjdk"
+        # **/etc/fonts, and matplotlib is why.** Building its font list, matplotlib runs `fc-list`
+        # (present here because the JDK depends on fontconfig), and fontconfig without its
+        # configuration prints `Fontconfig error: Cannot load default config file` on the
+        # submission's stderr -- a line the student did not write, in a stream a judge may read.
+        - src: "/etc/fonts"
+          dst: "/etc/fonts"
 max-output-length: 4096
 max-carboncopy-length: 1048576
 cleanup-submission: false

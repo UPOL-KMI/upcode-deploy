@@ -223,6 +223,16 @@ and `pytest-console-scripts` are installed for this interpreter via pip (not the
 `python3-pytest` apt package, which targets 3.11) — see the "Python 3.13" block in
 `services/worker/Dockerfile` if you need to bump the version later.
 
+**Libraries a Python submission may import: `numpy`, `pandas`, `matplotlib`.** They are installed
+by the same `pip3 install` line as `pytest`, into `/usr/local`, which the sandbox already sees. To
+offer another one, add it to that line and rebuild the worker (`docker compose build worker &&
+docker compose up -d worker`) — the libraries are part of the image, so nothing changes for
+students until the worker container is recreated. Two things to know when setting limits for an
+exercise that uses them: importing all three costs about 0.3 s and 55–80 MB before the solution
+does anything, and `services/worker/config.yml.template` pins OpenBLAS to one thread
+(`OPENBLAS_NUM_THREADS`), because otherwise numpy starts a thread per host core and the sandbox
+charges the submission CPU time for every one of them.
+
 **A "runtime environment" in the UI needs two things to actually work**: the worker image
 must have the toolchain installed, *and* the core-api database needs a matching
 `RuntimeEnvironment` + pipeline pair (the pipeline is what actually defines the

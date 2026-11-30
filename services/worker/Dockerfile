@@ -157,7 +157,11 @@ RUN ln -sf /usr/local/bin/python3.13 /usr/local/bin/python3 \
     # pytest plugins not packaged for Debian go through pip. --break-system-packages
     # is required since this Python build is PEP-668-managed; there's no separate
     # venv here since submitted jobs run as this same interpreter.
-    && pip3 install --no-cache-dir --break-system-packages pytest pytest-console-scripts
+    && pip3 install --no-cache-dir --break-system-packages pytest pytest-console-scripts \
+        # Libraries a submission may import. They live in /usr/local, which isolate binds into the
+        # sandbox read-only, so nothing else has to be mounted for them. numpy is named although
+        # pandas pulls it in: it is offered to students in its own right, not as a side effect.
+        numpy pandas matplotlib
 
 RUN mkdir -p /var/recodex-worker-wd /var/recodex-worker-cache /var/log/recodex
 
