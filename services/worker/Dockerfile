@@ -21,14 +21,20 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # glibc mismatch, so build from source against bookworm's own toolchain/libc
 # instead (skipping --enable-optimizations: that's a 30+ minute PGO build for
 # a speedup that doesn't matter for grading short student submissions).
+#
+# **The patch release is a pin, and it goes stale.** 3.13.1 sat here from December 2024 until
+# 3.13.18 was current, seventeen security and bug-fix releases later, because nothing rebuilds
+# this layer unless the number changes. Bump it when python.org publishes a new 3.13.x; the
+# rest of this stage does not care which one it is.
+ARG PYTHON_VERSION=3.13.18
 WORKDIR /src/python
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates wget zlib1g-dev libssl-dev libffi-dev libbz2-dev libreadline-dev \
         libsqlite3-dev libncurses-dev libgdbm-dev liblzma-dev uuid-dev \
     && rm -rf /var/lib/apt/lists/* \
-    && wget -q https://www.python.org/ftp/python/3.13.1/Python-3.13.1.tgz \
-    && tar xf Python-3.13.1.tgz \
-    && cd Python-3.13.1 \
+    && wget -q "https://www.python.org/ftp/python/${PYTHON_VERSION}/Python-${PYTHON_VERSION}.tgz" \
+    && tar xf "Python-${PYTHON_VERSION}.tgz" \
+    && cd "Python-${PYTHON_VERSION}" \
     && ./configure --prefix=/usr/local >/dev/null \
     && make -j"$(nproc)" >/dev/null \
     && make altinstall DESTDIR=/staging-python
@@ -56,7 +62,12 @@ RUN mkdir build && cd build \
     && make install DESTDIR=/staging
 
 FROM debian:12-slim
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# `upgrade` before `install`: the base image is rebuilt on Docker Hub's schedule, not Debian's, so
+# security updates published since its last rebuild are missing from it -- six were (PAM, zlib,
+# zstd) the day this line was added, with a base pulled that morning. This layer is cached like
+# any other, so it only helps on a build that actually re-runs it (`docker compose build --pull
+# --no-cache worker`).
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
         libzmq5 libyaml-cpp-dev libcurl4 libarchive13 \
         libboost-system-dev libboost-program-options-dev libcap2 libseccomp2 \
         ca-certificates gettext-base \
@@ -152,16 +163,20 @@ RUN printf '%s\n' \
 # /usr/bin on Debian's default PATH, so this takes priority without touching
 # anything under /usr itself.
 COPY --from=builder /staging-python/usr/local /usr/local
+COPY services/worker/requirements.txt /tmp/worker-requirements.txt
 RUN ln -sf /usr/local/bin/python3.13 /usr/local/bin/python3 \
     && ln -sf /usr/local/bin/pip3.13 /usr/local/bin/pip3 \
-    # pytest plugins not packaged for Debian go through pip. --break-system-packages
-    # is required since this Python build is PEP-668-managed; there's no separate
-    # venv here since submitted jobs run as this same interpreter.
-    && pip3 install --no-cache-dir --break-system-packages pytest pytest-console-scripts \
-        # Libraries a submission may import. They live in /usr/local, which isolate binds into the
-        # sandbox read-only, so nothing else has to be mounted for them. numpy is named although
-        # pandas pulls it in: it is offered to students in its own right, not as a side effect.
-        numpy pandas matplotlib
+    # pip first: the one CPython bundles is whatever was current when that release was cut, and
+    # it is pip that fetches and unpacks everything below.
+    && pip3 install --no-cache-dir --break-system-packages --upgrade pip \
+    # pytest and the libraries a submission may import -- the list, the pins and the reason for
+    # pinning are in requirements.txt. They go through pip (the `python3-*` apt packages target
+    # Debian's 3.11) and land in /usr/local, which isolate binds into the sandbox read-only, so
+    # nothing else has to be mounted for them. --break-system-packages is required since this
+    # Python build is PEP-668-managed; there's no separate venv here since submitted jobs run as
+    # this same interpreter.
+    && pip3 install --no-cache-dir --break-system-packages -r /tmp/worker-requirements.txt \
+    && rm /tmp/worker-requirements.txt
 
 RUN mkdir -p /var/recodex-worker-wd /var/recodex-worker-cache /var/log/recodex
 

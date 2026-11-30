@@ -1,0 +1,20 @@
+# What the worker's Python 3.13 offers to a submission, beyond the standard library.
+#
+# Pinned exactly, for two reasons. A grading environment that changes version on a rebuild changes
+# verdicts with nobody having decided it (pandas 2 -> 3 changed copy and string semantics), and a
+# pinned file is something CI can audit and Dependabot can open a pull request against -- an
+# unpinned `pip install` line in a Dockerfile is invisible to both.
+#
+# Only what is installed on purpose is listed. What these pull in (contourpy, pillow, tzdata, ...)
+# is resolved at build time; CI audits that resolved set, not just these five lines.
+#
+# To offer another library: add it here, pinned, and rebuild the worker.
+
+# The test runner the python3 runtime's pipelines call.
+pytest==9.2.0
+pytest-console-scripts==1.4.1
+
+# Libraries a submission may import.
+numpy==2.5.5
+pandas==3.1.1
+matplotlib==3.11.2

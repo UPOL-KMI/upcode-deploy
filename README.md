@@ -223,9 +223,10 @@ and `pytest-console-scripts` are installed for this interpreter via pip (not the
 `python3-pytest` apt package, which targets 3.11) — see the "Python 3.13" block in
 `services/worker/Dockerfile` if you need to bump the version later.
 
-**Libraries a Python submission may import: `numpy`, `pandas`, `matplotlib`.** They are installed
-by the same `pip3 install` line as `pytest`, into `/usr/local`, which the sandbox already sees. To
-offer another one, add it to that line and rebuild the worker (`docker compose build worker &&
+**Libraries a Python submission may import: `numpy`, `pandas`, `matplotlib`.** They are listed,
+with exact versions, in `services/worker/requirements.txt` next to `pytest`, and installed into
+`/usr/local`, which the sandbox already sees. To offer another one, add it to that file, pinned,
+and rebuild the worker (`docker compose build worker &&
 docker compose up -d worker`) — the libraries are part of the image, so nothing changes for
 students until the worker container is recreated. Two things to know when setting limits for an
 exercise that uses them: importing all three costs about 0.3 s and 55–80 MB before the solution
