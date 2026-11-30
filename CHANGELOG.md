@@ -41,6 +41,14 @@ History before the first tagged version is in `git log` and `COMPATIBILITY.md`.
 
 ### Security
 
+- The frontend (`web-next`) moves to Next.js 16.4.5, from 16.3.1, which had five critical
+  advisories open against it (unauthenticated remote code execution among them), and to patched
+  `sharp`, `zod` and `source-map-js`. `pnpm audit` reports nothing for the pinned commit. Rebuild
+  and recreate `web-next`.
+- The API (`api`, `api-worker`) moves to `league/commonmark` 2.10.10, `symfony/yaml` 8.1.13 and
+  `guzzlehttp/guzzle` 7.15.2, clearing sixteen advisories, most of them denial of service through
+  crafted Markdown or YAML. `composer audit` reports nothing for the pinned commit. Rebuild and
+  recreate both.
 - The worker's Python is 3.13.18 (was 3.13.1, from December 2024), its pip is upgraded at build
   time, and the image applies pending Debian security updates when built. Build with
   `docker compose build --pull worker`.

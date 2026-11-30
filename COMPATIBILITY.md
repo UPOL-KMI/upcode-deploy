@@ -8,6 +8,39 @@ Bump both together: change `repos.lock`, re-verify, and add a row here saying wh
 
 ---
 
+## Verified set — 2026-11-30 (the API's and the frontend's dependencies past their advisories)
+
+**`api` moved** to `6d409e9`, the merge of `UPOL-KMI/upcode-api` pull request 2, and **`web-next`
+moved** to `2582634`, the merge of `UPOL-KMI/upcode-web-ui` pull request 21; no other pin moved.
+
+- Only `composer.lock` differs from `383b908`: `league/commonmark` 2.8.3 to 2.10.10, `symfony/yaml`
+  8.1.1 to 8.1.13, `guzzlehttp/guzzle` 7.15.1 to 7.15.2. `composer audit` listed 16 advisories in
+  those three packages before and lists none after, checked again inside the rebuilt `api`
+  container.
+- What was reachable: commonmark renders review comments into the review notification e-mails, and
+  only a supervisor can write one, so its parser's denial of service was a teacher's to trigger,
+  not a student's. `symfony/yaml` only ever parses empty strings from the application (the PECL
+  extension does the rest) and guzzle only talks to the SIS host named in configuration, which
+  this deployment does not set.
+
+PHPStan clean on `app` and `tests`. **The suite fails 28 of 820 tests, the same 28 on `383b908`**
+(the two failure lists were compared); their causes were not looked into, and the image lacks the
+`sqlite3` binary the suite needs, so it was added to a throwaway container for the run. `api` and
+`api-worker` were rebuilt from the commit whose tree the merge carries unchanged, both start, and
+`GET /api/v1/instances` answers 200. **Not run:** PHP 8.5, and no review e-mail was sent, because
+the local `.env` points at a real SMTP server. The rebuild pulled a newer base image; 7 Debian
+security updates were still pending in it afterwards.
+
+`web-next` goes from Next.js 16.3.1 to 16.4.5 with patched `sharp`, `zod` and `source-map-js`;
+`pnpm audit` listed 24 advisories for `ac7384d`, five of them critical, and lists none for
+`2582634`, with and without `--prod`. Its own CI passed on that commit. An image built from a clean
+export of `2582634` -- not from `repos/web-next`, which was held at `ac7384d` by an uncommitted
+edit to `app/globals.css` -- runs in the stack as Next.js 16.4.5, serves the sign-in page, and
+shows the dashboard after signing in as the seeded admin with no console errors. **Not run:** the
+Playwright suite, and nothing beyond those two screens was looked at.
+
+---
+
 ## Verified set — 2026-10-07 (what a student has handed in, read from their solutions)
 
 **`web-next` moved** to `ac7384d`; no other pin moved.
