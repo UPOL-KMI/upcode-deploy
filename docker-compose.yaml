@@ -241,7 +241,7 @@ services:
       - recodex
 
   proxy:
-    image: nginx:1.27
+    image: nginx:1.29
     restart: unless-stopped
     logging: *default-logging
     depends_on:
