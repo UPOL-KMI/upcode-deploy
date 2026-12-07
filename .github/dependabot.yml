@@ -64,6 +64,10 @@ updates:
       # against bookworm's libc and names bookworm's JDK path in its sandbox configuration.
       - dependency-name: "debian"
         update-types: ["version-update:semver-major"]
+      # The API stays on PHP 8.4 until repos/api has been verified on a newer one. The php:8.6
+      # images also ship without `pecl`, which services/api/Dockerfile uses to install yaml.
+      - dependency-name: "php"
+        versions: [">= 8.5"]
 
   # Images the compose file runs as published.
   - package-ecosystem: "docker-compose"
