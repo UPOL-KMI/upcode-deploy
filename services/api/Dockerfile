@@ -1,7 +1,7 @@
 # ReCodEx core-api (PHP/Nette REST API) + nginx, single image.
 # Build context MUST be the repository root (see docker-compose.yaml), because
 # it needs both repos/api (upstream source) and services/api (our deploy files).
-FROM php:8.4-fpm-bookworm
+FROM php:8.6-fpm-bookworm
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         nginx \
