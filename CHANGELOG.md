@@ -14,6 +14,15 @@ before that is in `git log` and `COMPATIBILITY.md`.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-11
+
+### Security
+
+- The API ships guzzlehttp/guzzle 7.17.4 instead of 7.15.2, which fixes GHSA-q8xj-qg45-4pvq,
+  GHSA-fhrc-5gm6-wm85, GHSA-q8h8-pjjq-cq2h, GHSA-hpvq-6rrx-pc47 and GHSA-gqx6-m769-3x35 (a
+  bypassed proxy, proxy credentials and URI fragments disclosed, misread response headers and
+  hosts). Rebuild and recreate the API.
+
 ## [1.0.0] - 2026-11-30
 
 ### Added
