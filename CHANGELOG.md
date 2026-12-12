@@ -14,6 +14,14 @@ before that is in `git log` and `COMPATIBILITY.md`.
 
 ## [Unreleased]
 
+### Added
+
+- Every release publishes the stack's images to GHCR as `ghcr.io/upol-kmi/upolnicek-<service>:X.Y.Z`
+  (api, broker, worker, monitor, web-next). To run a release without building it, check out its
+  tag, set the new `.env` key `UPOLNICEK_VERSION` to its version and run `docker compose pull`
+  and `docker compose up -d` (README, "Updating"). Left empty, the key changes nothing: the images
+  are built from `repos/` as before, now tagged `local`.
+
 ## [1.0.1] - 2026-12-11
 
 ### Security

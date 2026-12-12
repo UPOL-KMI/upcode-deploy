@@ -17,9 +17,47 @@ jobs:
   ci:
     uses: ./.github/workflows/ci.yml
 
+  # The images of the tagged stack, to GHCR as ghcr.io/upol-kmi/upolnicek-<service>:X.Y.Z, so a
+  # server can run a release with `docker compose pull` instead of building it (README, "Updating").
+  # They are built again here rather than taken from the CI run above: a reusable workflow cannot
+  # hand its images over, and building for the tag is the build that was verified.
+  images:
+    name: Publish the images
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Same check as below, before anything is pushed: an image of a tag off `main` would be a
+      # release nobody can see in the changelog.
+      - name: The tagged commit is on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+      - name: Fetch the pinned component sources
+        run: ./pull-repos.sh
+
+      - name: Log in to GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      # UPOLNICEK_VERSION names the images (docker-compose.yaml); .env.example only fills in the
+      # compose file, nothing here starts a container.
+      - name: Build and push every image of the stack
+        run: |
+          export UPOLNICEK_VERSION="${GITHUB_REF_NAME#v}"
+          docker compose --env-file .env.example build
+          docker compose --env-file .env.example push
+
   publish:
     name: Publish the release
-    needs: ci
+    needs: [ci, images]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
