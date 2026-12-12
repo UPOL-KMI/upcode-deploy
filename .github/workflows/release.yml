@@ -49,11 +49,24 @@ jobs:
 
       # UPOLNICEK_VERSION names the images (docker-compose.yaml); .env.example only fills in the
       # compose file, nothing here starts a container.
+      #
+      # **One image at a time, and each one once.** `docker compose push` pushes every service at
+      # once, and api, broker, worker and monitor share their Debian base layers: GHCR answered
+      # those parallel pushes into packages that did not exist yet with `denied` (v1.1.0), while
+      # web-next, which shares nothing with them, went through. api-worker runs the api image, so it
+      # is not pushed a second time. A push that still fails is tried twice more.
       - name: Build and push every image of the stack
         run: |
           export UPOLNICEK_VERSION="${GITHUB_REF_NAME#v}"
           docker compose --env-file .env.example build
-          docker compose --env-file .env.example push
+          for service in api broker worker monitor web-next; do
+            for attempt in 1 2 3; do
+              docker compose --env-file .env.example push "$service" && continue 2
+              echo "Push of $service failed (attempt $attempt), retrying in 30 s." >&2
+              sleep 30
+            done
+            exit 1
+          done
 
   publish:
     name: Publish the release
