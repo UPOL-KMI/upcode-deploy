@@ -14,6 +14,13 @@ before that is in `git log` and `COMPATIBILITY.md`.
 
 ## [Unreleased]
 
+### Fixed
+
+- After a deployment recreated `web-next`, `api` or `monitor`, the proxy kept sending requests to
+  the container's old address and the site answered 502 until the proxy was restarted. nginx now
+  looks the services up again while it runs. The configuration is a mounted file, so `up -d` does
+  not pick it up: restart the proxy once after upgrading (`docker compose restart proxy`).
+
 ## [1.1.0] - 2026-12-12
 
 ### Added
