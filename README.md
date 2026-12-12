@@ -365,6 +365,22 @@ as a conservative, long-supported baseline, not because newer MariaDB doesn't wo
 
 ## Updating
 
+**To a release, from its published images.** Every tag `vX.Y.Z` publishes the stack's images to
+GHCR (`ghcr.io/upol-kmi/upolnicek-<service>:X.Y.Z`), so a server does not build anything. Check out
+the tag, because the compose file and the proxy template come from the checkout, and set
+`UPOLNICEK_VERSION` in `.env` to the same version:
+
+```bash
+./backup.sh -o /var/backups/upolnicek
+git fetch --tags && git checkout vX.Y.Z
+sed -i 's/^UPOLNICEK_VERSION=.*/UPOLNICEK_VERSION=X.Y.Z/' .env
+docker compose pull
+docker compose up -d
+```
+
+**From source**, with `UPOLNICEK_VERSION` empty, for development or for a stack ahead of the last
+release:
+
 ```bash
 ./pull-repos.sh               # bump repos.lock first, and COMPATIBILITY.md after verifying
 docker compose build

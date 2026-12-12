@@ -63,9 +63,12 @@ services:
       start_period: 30s
 
   api:
+    image: ghcr.io/upol-kmi/upolnicek-api:${UPOLNICEK_VERSION:-local}
     build:
       context: .
       dockerfile: services/api/Dockerfile
+      labels:
+        org.opencontainers.image.source: https://github.com/UPOL-KMI/upcode-deploy
     restart: unless-stopped
     logging: *default-logging
     depends_on:
@@ -108,9 +111,12 @@ services:
     command: ["serve"]
 
   api-worker:
+    image: ghcr.io/upol-kmi/upolnicek-api:${UPOLNICEK_VERSION:-local}
     build:
       context: .
       dockerfile: services/api/Dockerfile
+      labels:
+        org.opencontainers.image.source: https://github.com/UPOL-KMI/upcode-deploy
     restart: unless-stopped
     logging: *default-logging
     depends_on:
@@ -153,9 +159,12 @@ services:
     command: ["async-worker"]
 
   broker:
+    image: ghcr.io/upol-kmi/upolnicek-broker:${UPOLNICEK_VERSION:-local}
     build:
       context: .
       dockerfile: services/broker/Dockerfile
+      labels:
+        org.opencontainers.image.source: https://github.com/UPOL-KMI/upcode-deploy
     restart: unless-stopped
     logging: *default-logging
     environment:
@@ -172,9 +181,12 @@ services:
       - recodex
 
   worker:
+    image: ghcr.io/upol-kmi/upolnicek-worker:${UPOLNICEK_VERSION:-local}
     build:
       context: .
       dockerfile: services/worker/Dockerfile
+      labels:
+        org.opencontainers.image.source: https://github.com/UPOL-KMI/upcode-deploy
     restart: unless-stopped
     logging: *default-logging
     depends_on:
@@ -202,9 +214,12 @@ services:
     cgroup: host
 
   monitor:
+    image: ghcr.io/upol-kmi/upolnicek-monitor:${UPOLNICEK_VERSION:-local}
     build:
       context: .
       dockerfile: services/monitor/Dockerfile
+      labels:
+        org.opencontainers.image.source: https://github.com/UPOL-KMI/upcode-deploy
     restart: unless-stopped
     logging: *default-logging
     environment:
@@ -215,8 +230,11 @@ services:
       - recodex
 
   web-next:
+    image: ghcr.io/upol-kmi/upolnicek-web-next:${UPOLNICEK_VERSION:-local}
     build:
       context: repos/web-next
+      labels:
+        org.opencontainers.image.source: https://github.com/UPOL-KMI/upcode-deploy
       args:
         URL_PATH_PREFIX: ""
     restart: unless-stopped
