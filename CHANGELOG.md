@@ -20,6 +20,9 @@ before that is in `git log` and `COMPATIBILITY.md`.
   the container's old address and the site answered 502 until the proxy was restarted. nginx now
   looks the services up again while it runs. The configuration is a mounted file, so `up -d` does
   not pick it up: restart the proxy once after upgrading (`docker compose restart proxy`).
+- v1.1.0 published only the `web-next` image: GHCR refused the others, which were pushed all at
+  once. A release now pushes its images one at a time, so from this version on all five are in
+  GHCR. To run images, deploy this version or later; for 1.1.0, build from source.
 
 ## [1.1.0] - 2026-12-12
 
