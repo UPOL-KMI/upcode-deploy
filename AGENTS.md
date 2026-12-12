@@ -52,6 +52,27 @@ images are not built until it passes. Make it green by upgrading: in this reposi
 `services/worker/requirements.txt` and the Dockerfiles, in the component's own repository for a
 component (then move its pin).
 
+**Exception, approved in advance: the audit agent.** The daily audit agent (the maintainer's
+Server-updates) may make a red audit green without asking, as long as it only updates
+dependencies:
+
+- In a component, it upgrades the vulnerable package in the manifest or lock (the smallest fixed
+  version within the same major) on a branch, opens a pull request into the component's working
+  branch (`upcode` on api, worker and isolate; `main` on web-next) and merges it once the
+  component's CI is green. broker, monitor and cleaner have no `upcode` branch yet: the agent first
+  creates it from the commit pinned here.
+- Here, it moves the component's pin in `repos.lock` to that merge commit and adds a `Security`
+  entry under `## [Unreleased]` in the same commit. It does the same for
+  `services/worker/requirements.txt` and image tags in the Dockerfiles and the compose file, staying
+  within the same major. It opens a pull request into `main` and merges it once CI is green.
+- It then cuts a patch release as described under Releases, without being asked, if
+  `## [Unreleased]` holds nothing but its own `Security` entries. If anything else is unreleased, it
+  leaves the release to the maintainer.
+
+It skips the "build it and show it running" step of the working rules below, because CI builds
+every image. A major version, an advisory without a fix, or anything beyond dependencies still goes
+to the maintainer.
+
 When no fixed version exists, the maintainer decides whether to accept the advisory. An accepted
 one is recorded in the auditing tool's own ignore list with the advisory id, the reason and a date
 to review it, and in the changelog under `Security`.
