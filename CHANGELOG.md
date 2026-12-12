@@ -14,6 +14,8 @@ before that is in `git log` and `COMPATIBILITY.md`.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-12
+
 ### Added
 
 - Every release publishes the stack's images to GHCR as `ghcr.io/upol-kmi/upolnicek-<service>:X.Y.Z`
