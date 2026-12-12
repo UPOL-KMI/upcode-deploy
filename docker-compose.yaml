@@ -264,9 +264,9 @@ services:
     logging: *default-logging
     depends_on:
       - api
-      # nginx resolves every upstream name when it starts and refuses to start at all if one of
-      # them does not resolve -- a missing dependency here is not a slow first request, it is a
-      # proxy that never comes up.
+      # Only the start order: nginx looks the upstreams up again while it runs (`resolve` in
+      # services/proxy/nginx.conf.template), so it neither keeps an address of a recreated
+      # container nor refuses to start when one of them is down.
       - web-next
       - monitor
     environment:
