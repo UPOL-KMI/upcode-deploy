@@ -14,6 +14,8 @@ before that is in `git log` and `COMPATIBILITY.md`.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-12
+
 ### Fixed
 
 - After a deployment recreated `web-next`, `api` or `monitor`, the proxy kept sending requests to
