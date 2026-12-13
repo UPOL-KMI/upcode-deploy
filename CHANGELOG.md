@@ -14,6 +14,8 @@ before that is in `git log` and `COMPATIBILITY.md`.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-13
+
 ### Added
 
 - A teacher can type points with up to two decimal places (18,75 or 18.75): the overridden and
@@ -29,6 +31,7 @@ before that is in `git log` and `COMPATIBILITY.md`.
   after H): the Students tab, the points matrix and its CSV export, an assignment's class table and
   grading queue, the exam roster and a shadow assignment's points. Names are still displayed first
   name first.
+- The proxy runs nginx 1.29 (was 1.27). `docker compose up -d proxy` pulls and recreates it.
 
 ### Fixed
 
