@@ -14,6 +14,28 @@ before that is in `git log` and `COMPATIBILITY.md`.
 
 ## [Unreleased]
 
+### Added
+
+- A teacher can type points with up to two decimal places (18,75 or 18.75): the overridden and
+  bonus points of a solution and a shadow assignment's points. The maximum, the threshold and the
+  points the tests compute stay whole, and a whole number is still answered and shown as before,
+  so nothing changes for a teacher who types only whole numbers. The API migrates three columns to
+  `DECIMAL(8,2)` when it starts; existing values convert without loss. Run `backup.sh` first, then
+  rebuild and recreate `api`, `api-worker` and `web-next`.
+
+### Changed
+
+- Students are listed by surname, then first name, in Czech alphabetical order (Č after C, Ch
+  after H): the Students tab, the points matrix and its CSV export, an assignment's class table and
+  grading queue, the exam roster and a shadow assignment's points. Names are still displayed first
+  name first.
+
+### Fixed
+
+- The e-mail verification, password reset, invitation and new shadow assignment e-mails name the
+  site again. They read "Vítejte v aplikaci " with the name missing since the e-mails were
+  restyled; they now use `RECODEX_TITLE`, like the subject.
+
 ## [1.1.1] - 2026-12-12
 
 ### Fixed
