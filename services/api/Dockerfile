@@ -60,6 +60,11 @@ COPY services/api/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
     && rm -f /etc/nginx/sites-enabled/default.orig
 
+# What /v1 answers as "version"; core-api reads it from app/.version. Last, so a new release
+# number does not rebuild the layers above.
+ARG UPOLNICEK_VERSION=local
+RUN echo "$UPOLNICEK_VERSION" > app/.version
+
 EXPOSE 80
 ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["serve"]

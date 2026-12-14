@@ -14,6 +14,12 @@ before that is in `git log` and `COMPATIBILITY.md`.
 
 ## [Unreleased]
 
+### Added
+
+- `GET /api/v1` answers the release the api image was built from (`"version": "1.2.1"` rather
+  than `"UNKNOWN"`), and the Server page shows it. The Release workflow passes it in as
+  `UPOLNICEK_VERSION`; an image built without it says `local`.
+
 ## [1.2.0] - 2026-12-13
 
 ### Added
