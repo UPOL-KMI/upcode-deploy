@@ -14,6 +14,8 @@ before that is in `git log` and `COMPATIBILITY.md`.
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-14
+
 ### Added
 
 - `GET /api/v1` answers the release the api image was built from (`"version": "1.2.1"` rather
