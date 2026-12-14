@@ -69,6 +69,8 @@ services:
       dockerfile: services/api/Dockerfile
       labels:
         org.opencontainers.image.source: https://github.com/UPOL-KMI/upcode-deploy
+      args:
+        UPOLNICEK_VERSION: ${UPOLNICEK_VERSION:-local}
     restart: unless-stopped
     logging: *default-logging
     depends_on:
@@ -117,6 +119,8 @@ services:
       dockerfile: services/api/Dockerfile
       labels:
         org.opencontainers.image.source: https://github.com/UPOL-KMI/upcode-deploy
+      args:
+        UPOLNICEK_VERSION: ${UPOLNICEK_VERSION:-local}
     restart: unless-stopped
     logging: *default-logging
     depends_on:

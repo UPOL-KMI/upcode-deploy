@@ -30,13 +30,13 @@
 # Both `api` and `web-next` are pinned to the branch tips that were built and run for the
 # verification recorded in COMPATIBILITY.md.
 
-api        52f408dd77abc32459356d7d448d470823433321   # UPOL-KMI/upcode-api, tip of `upcode`
+api        4f7c18140f2a765659be305b1dc4732d6ce2b888   # UPOL-KMI/upcode-api, tip of `upcode`
 worker     cf26d8ce817abcf473abd52d0d76e0f548027502   # UPOL-KMI/upcode-worker, tip of `upcode`
 broker     abdc95cfad4586a9cd2f17bdd5fdaa48cc60445d   # UPOL-KMI/upcode-broker
 monitor    e6f8a1dd25c5837c0aef5019b91e5987bfc15c85   # UPOL-KMI/upcode-monitor
 isolate    bfdcf98ea7be96eb590d6fb1c3bc312d912208b3   # UPOL-KMI/upcode-isolate, tip of `upcode`
 cleaner    0a5e390241866fac52755098fc2cb3882e106e83   # UPOL-KMI/upcode-cleaner
-web-next   cee234b3ffed6806b077827bcd69e3426f8afd21   # UPOL-KMI/upcode-web-ui, tip of `main`
+web-next   f658419cd840a26d3e7b4dd597a9a236e933ad45   # UPOL-KMI/upcode-web-ui, tip of `main`
 
 # **The legacy frontend is gone**, as of the round that removed it: it was a second complete
 # frontend talking to the same API with the same rights, on a published port nobody watched, and its

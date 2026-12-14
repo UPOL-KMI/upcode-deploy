@@ -14,6 +14,29 @@ before that is in `git log` and `COMPATIBILITY.md`.
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-14
+
+### Added
+
+- `GET /api/v1` answers the release the api image was built from (`"version": "1.2.1"` rather
+  than `"UNKNOWN"`), and the Server page shows it. The Release workflow passes it in as
+  `UPOLNICEK_VERSION`; an image built without it says `local`.
+
+### Changed
+
+- Below 1024 px wide the sidebar is a menu that slides in over the page from the Menu button
+  (it was a fixed column from 768 px, which squeezed pages with tables and several buttons). Page
+  headers put the buttons under the title when the page itself is narrow.
+
+### Fixed
+
+- Typed-in points may have three decimal places (9,625 or 18,125), so grading in eighths of a
+  point can be written exactly; two were refused. The API widens the three columns to
+  `DECIMAL(9,3)` when it starts; existing values are kept. Run `backup.sh` first, then rebuild
+  and recreate `api`, `api-worker` and `web-next`.
+- The points matrix and its CSV export list assignments by deadline, as the Assignments tab does,
+  rather than by name ("Seminář 10" before "Seminář 2").
+
 ## [1.2.0] - 2026-12-13
 
 ### Added
