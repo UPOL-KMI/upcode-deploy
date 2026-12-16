@@ -14,6 +14,14 @@ before that is in `git log` and `COMPATIBILITY.md`.
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-16
+
+### Security
+
+- The frontend (`web-next`) ships semver 6.3.2 instead of 6.3.1 (through Next.js's
+  `styled-jsx` and `@babel/core`), which fixes GHSA-rfgr-cjwv-66j6 (a crafted version range
+  could make parsing take very long). Rebuild and recreate `web-next`.
+
 ## [1.2.1] - 2026-12-14
 
 ### Added
