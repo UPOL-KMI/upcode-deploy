@@ -14,6 +14,8 @@ before that is in `git log` and `COMPATIBILITY.md`.
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-16
+
 ### Security
 
 - The frontend (`web-next`) ships semver 6.3.2 instead of 6.3.1 (through Next.js's
