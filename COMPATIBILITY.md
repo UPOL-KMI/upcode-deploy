@@ -8,6 +8,46 @@ Bump both together: change `repos.lock`, re-verify, and add a row here saying wh
 
 ---
 
+## Verified set — 2026-12-16 (upstream core-api 2.24 and worker 2.0 merged in)
+
+**`api` moved** to `23beb3b` (`UPOL-KMI/upcode-api` pull request 6) **and `worker`** to `136e52e`
+(`UPOL-KMI/upcode-worker` pull request 1), each upstream `master` merged into `upcode`; `isolate`,
+`broker`, `monitor`, `cleaner` and `web-next` did not move. Upstream had nothing for `isolate` and
+`cleaner`, and only line endings and READMEs for `broker` and `monitor`.
+
+- **The two have to move together.** core-api 2.23 stopped naming the sandbox in job
+  configurations, and worker 2.0 fills the gap from its own `sandbox` key -- which, absent, means
+  `recodex-guardian`, a sandbox this image does not build. `services/worker/config.yml.template`
+  says `isolate`. A fresh job configuration was read back from `storage/local/job_configs`: no
+  `name` under `sandbox`, and the solution was graded.
+- **worker**: one conflict, in `isolate_sandbox.cpp`, where upstream had dropped `--cg-timing`
+  itself; upstream's side was taken, so `upcode` is upstream plus the fork notice. The new binary
+  links `libboost_iostreams`, which the runtime stage did not install: without it the daemon exits
+  at start. 19 of 19 of its own tests pass (built with tests in the image's builder stage).
+- **api**: 52 conflicts. The e-mail templates keep ours: upstream restyled its own to look less like
+  spam and stopped using URLs as link text, and ours use a URL as text only in the footer, where it
+  equals the link. `composer.lock` is upstream's, then guzzle 8.5.2 to 8.8.0, commonmark 2.10.7 to
+  2.10.13 and symfony/cache 8.1.11 to 8.1.15, because upstream's lock had nine advisories;
+  `composer audit --no-dev` lists none after. `docs/swagger.yaml` is upstream's with our three
+  points fields re-applied by hand: `swagger:generate` printed an empty document here, also with
+  dev dependencies installed. **The suite passes 828 of 828** (the 28 failures recorded on
+  2026-11-30 are gone; the `sqlite3` binary was again added to a throwaway container) and PHPStan
+  is clean on `app`. No migration came from upstream; the stack's own two ran on start.
+- **An empty `SMTP_SECURE` stopped the API at start**, before this merge too: the entrypoint now
+  writes NEON `null` for it.
+
+The stack ran with every mail rerouted to a local catcher by a compose override (the local `.env`
+points at a real SMTP server); 30 messages were caught and none left the machine. `pnpm seed`
+against it: the correct solutions graded 10/10, the wrong one 0/10, no failure. **Playwright: 273
+passed, 53 failed, 3 skipped. The same suite against images built from the previous pins: 272
+passed, 54 failed**, and the 53 are the same tests -- the merge changed none of them. The extra
+baseline failure, `solution-rerun` "lists the runs behind a solution", passed after the merge. Why
+the 53 fail was not looked into; `docs.spec.ts`, for one, asks for link names the guides page no
+longer has, so part of it is the suite lagging the frontend. Both pull requests' CI passed too, the
+api's on PHP 8.4 and 8.5 with PHPStan on `app` and `tests`.
+
+---
+
 ## Verified set — 2026-11-30 (the API's and the frontend's dependencies past their advisories)
 
 **`api` moved** to `6d409e9`, the merge of `UPOL-KMI/upcode-api` pull request 2, and **`web-next`

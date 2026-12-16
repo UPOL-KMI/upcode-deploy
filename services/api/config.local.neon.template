@@ -89,7 +89,7 @@ mail:
   port: ${SMTP_PORT}
   username: "${SMTP_USER}"
   password: "${SMTP_PASSWORD}"
-  secure: "${SMTP_SECURE}"
+  secure: ${SMTP_SECURE_NEON}  # "tls", "ssl", or null when SMTP_SECURE is empty
   context:
     ssl:
       verify_peer: false

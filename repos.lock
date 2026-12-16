@@ -30,8 +30,8 @@
 # Both `api` and `web-next` are pinned to the branch tips that were built and run for the
 # verification recorded in COMPATIBILITY.md.
 
-api        4f7c18140f2a765659be305b1dc4732d6ce2b888   # UPOL-KMI/upcode-api, tip of `upcode`
-worker     cf26d8ce817abcf473abd52d0d76e0f548027502   # UPOL-KMI/upcode-worker, tip of `upcode`
+api        23beb3b6fd15a4764a3517892f42fa160343aff6   # UPOL-KMI/upcode-api, tip of `upcode`
+worker     136e52ef27b03c53971cb1f2fce828172144c3c4   # UPOL-KMI/upcode-worker, tip of `upcode`
 broker     abdc95cfad4586a9cd2f17bdd5fdaa48cc60445d   # UPOL-KMI/upcode-broker
 monitor    e6f8a1dd25c5837c0aef5019b91e5987bfc15c85   # UPOL-KMI/upcode-monitor
 isolate    bfdcf98ea7be96eb590d6fb1c3bc312d912208b3   # UPOL-KMI/upcode-isolate, tip of `upcode`

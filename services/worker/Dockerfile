@@ -70,6 +70,9 @@ FROM debian:12-slim
 RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
         libzmq5 libyaml-cpp-dev libcurl4 libarchive13 \
         libboost-system-dev libboost-program-options-dev libcap2 libseccomp2 \
+        # worker 2.0 talks to the sandbox through boost::iostreams pipes; without this the
+        # daemon exits at start with "libboost_iostreams.so.1.74.0: cannot open shared object".
+        libboost-iostreams1.74.0 \
         ca-certificates gettext-base \
         # runtime libs for the from-source Python 3.13 build below
         libssl3 libffi8 libsqlite3-0 libbz2-1.0 libreadline8 \
