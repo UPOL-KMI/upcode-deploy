@@ -21,11 +21,11 @@ before that is in `git log` and `COMPATIBILITY.md`.
 - The API runs ReCodEx core-api 2.24 (was 2.22 plus our changes; ours are kept) and the worker
   runs ReCodEx worker 2.0. From upstream: the API no longer runs into PHP 8.4 deprecations
   (`fputcsv`, null array keys, `getRemoteHost`), a reference solution's files are typed correctly
-  (#535), downloading an archive with no files gives a valid empty ZIP (#536), renaming an
-  exercise's tests no longer goes wrong, and frontends can send their errors to a new logging
-  endpoint. Jobs no longer name their sandbox: the worker picks it from its own configuration,
-  which now says `sandbox: "isolate"`. The two only work together, so rebuild and recreate `api`,
-  `api-worker` and `worker` together. No migration and no new `.env` key.
+  (ReCodEx/api#535), an archive with no files downloads as a valid empty ZIP (ReCodEx/api#536),
+  renaming an exercise's tests no longer goes wrong, and frontends can send their errors to a new
+  logging endpoint. Jobs no longer name their sandbox: the worker picks it from its own
+  configuration, which now says `sandbox: "isolate"`. The two only work together, so rebuild and
+  recreate `api`, `api-worker` and `worker` together. No migration and no new `.env` key.
 
 ### Fixed
 
