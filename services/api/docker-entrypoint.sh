@@ -3,7 +3,17 @@ set -euo pipefail
 
 cd /opt/recodex-core
 
-ENVSUBST_VARS='$API_ADDRESS $API_INTERNAL_ADDRESS $WEBAPP_ADDRESS $JWT_SECRET $TOKEN_COOKIE_PREFIX $BROKER_ADDRESS $BROKER_AUTH_USER $BROKER_AUTH_PASSWORD $MONITOR_ADDRESS $WORKER_FILES_AUTH_USER $WORKER_FILES_AUTH_PASSWORD $LOCAL_REGISTRATION_ENABLED $MAIL_FROM $ADMIN_EMAIL $DB_HOST $DB_USER $DB_PASSWORD $DB_NAME $SMTP_HOST $SMTP_CLIENT_HOST $SMTP_PORT $SMTP_USER $SMTP_PASSWORD $SMTP_SECURE $RECODEX_TITLE'
+# **An empty SMTP_SECURE becomes NEON `null`, not `""`.** Empty has always meant "no encryption"
+# (a relay on a trusted network, and what config.neon's own comment says), but core-api's mail
+# extension takes only null, 'ssl' or 'tls': quoted, an empty value stopped the API at start with
+# `'mail › secure' expects to be null|'ssl'|'tls'`.
+if [ -n "${SMTP_SECURE:-}" ]; then
+    export SMTP_SECURE_NEON="\"${SMTP_SECURE}\""
+else
+    export SMTP_SECURE_NEON=null
+fi
+
+ENVSUBST_VARS='$API_ADDRESS $API_INTERNAL_ADDRESS $WEBAPP_ADDRESS $JWT_SECRET $TOKEN_COOKIE_PREFIX $BROKER_ADDRESS $BROKER_AUTH_USER $BROKER_AUTH_PASSWORD $MONITOR_ADDRESS $WORKER_FILES_AUTH_USER $WORKER_FILES_AUTH_PASSWORD $LOCAL_REGISTRATION_ENABLED $MAIL_FROM $ADMIN_EMAIL $DB_HOST $DB_USER $DB_PASSWORD $DB_NAME $SMTP_HOST $SMTP_CLIENT_HOST $SMTP_PORT $SMTP_USER $SMTP_PASSWORD $SMTP_SECURE_NEON $RECODEX_TITLE'
 envsubst "$ENVSUBST_VARS" < app/config/config.local.neon.template > app/config/config.local.neon
 
 echo "Waiting for database at ${DB_HOST}..."

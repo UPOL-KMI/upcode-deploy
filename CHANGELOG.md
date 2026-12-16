@@ -14,6 +14,31 @@ before that is in `git log` and `COMPATIBILITY.md`.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-16
+
+### Changed
+
+- The API runs ReCodEx core-api 2.24 (was 2.22 plus our changes; ours are kept) and the worker
+  runs ReCodEx worker 2.0. From upstream: the API no longer runs into PHP 8.4 deprecations
+  (`fputcsv`, null array keys, `getRemoteHost`), a reference solution's files are typed correctly
+  (ReCodEx/api#535), an archive with no files downloads as a valid empty ZIP (ReCodEx/api#536),
+  renaming an exercise's tests no longer goes wrong, and frontends can send their errors to a new
+  logging endpoint. Jobs no longer name their sandbox: the worker picks it from its own
+  configuration, which now says `sandbox: "isolate"`. The two only work together, so rebuild and
+  recreate `api`, `api-worker` and `worker` together. No migration and no new `.env` key.
+
+### Fixed
+
+- An empty `SMTP_SECURE` means an unencrypted connection to the SMTP server, as core-api's own
+  configuration documents. Until now the API refused to start with one (`'mail › secure' expects to
+  be null|'ssl'|'tls'`).
+
+### Security
+
+- The API ships guzzlehttp/guzzle 8.8.0, league/commonmark 2.10.13 and symfony/cache 8.1.15. The
+  versions core-api 2.24 pins have open advisories (guzzle's header, proxy and URI advisories,
+  commonmark's denial of service, and CVE-2026-149635 and CVE-2026-149637 in symfony/cache).
+
 ## [1.2.2] - 2026-12-16
 
 ### Security

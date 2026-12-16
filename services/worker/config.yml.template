@@ -30,6 +30,11 @@ logger:
     level: "${LOG_LEVEL}"
     max-size: 1048576
     rotations: 3
+# **Isolate, said out loud.** Since worker 2.0 a job no longer has to name its sandbox: core-api
+# (2.23 and later) leaves it out, and the worker falls back to this key -- which, left out, means
+# `recodex-guardian`, a sandbox this image does not build. Without the line every submission would
+# fail. A job that does name one (older exercise configurations say `isolate`) still gets it.
+sandbox: "isolate"
 limits:
     time: 30
     wall-time: 30
