@@ -14,6 +14,8 @@ before that is in `git log` and `COMPATIBILITY.md`.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-16
+
 ### Changed
 
 - The API runs ReCodEx core-api 2.24 (was 2.22 plus our changes; ours are kept) and the worker
