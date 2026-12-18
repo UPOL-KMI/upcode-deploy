@@ -14,6 +14,8 @@ before that is in `git log` and `COMPATIBILITY.md`.
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-18
+
 ### Security
 
 - The API (`api`) ships guzzlehttp/guzzle 8.8.1 instead of 8.8.0 (GHSA-jxpx-53gf-mvvw: a
