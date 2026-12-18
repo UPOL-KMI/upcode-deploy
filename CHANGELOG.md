@@ -14,6 +14,16 @@ before that is in `git log` and `COMPATIBILITY.md`.
 
 ## [Unreleased]
 
+### Security
+
+- The API (`api`) ships guzzlehttp/guzzle 8.8.1 instead of 8.8.0 (GHSA-jxpx-53gf-mvvw: a
+  `Proxy` request header could be used as the HTTP proxy on CLI application servers), nette/http
+  3.4.3 instead of 3.4.2 (GHSA-p2hj-m785-hrx9) and nette/php-generator 4.2.5 instead of 4.2.4
+  (GHSA-mp5c-9gfw-hcpj). Rebuild and recreate `api` and `api-worker`.
+- Images built from now on run PHP 8.4.29, the security release of 2026-12-17 (CVE-2026-128988,
+  CVE-2026-150185, CVE-2026-150690 and others): the API's base `php:8.4-fpm-bookworm` moved to
+  it. Build with `docker compose build --pull api`.
+
 ## [1.3.0] - 2026-12-16
 
 ### Changed
