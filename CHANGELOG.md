@@ -14,6 +14,8 @@ before that is in `git log` and `COMPATIBILITY.md`.
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-22
+
 ### Security
 
 - The frontend (`web-next`) ships parse5 8.1.1 instead of 7.3.0 (GHSA-wp8c-jm64-5g84: crafted
