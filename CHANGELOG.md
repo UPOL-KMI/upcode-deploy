@@ -14,6 +14,20 @@ before that is in `git log` and `COMPATIBILITY.md`.
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-22
+
+### Security
+
+- The frontend (`web-next`) ships parse5 8.1.1 instead of 7.3.0 (GHSA-wp8c-jm64-5g84: crafted
+  text could stall the HTML parser). Rebuild and recreate `web-next`.
+- The API (`api`) ships league/commonmark 2.11.1 instead of 2.10.13 (GHSA-3jp3-hwvj-8g9p: a small
+  Markdown document could exhaust the memory limit). Rebuild and recreate `api` and `api-worker`.
+- The API (`api`) also ships latte/latte 3.1.10 instead of 3.1.9 (GHSA-9hh3-mgwh-gpj4, critical,
+  and GHSA-7395-733q-q47j: template sandbox bypasses), nette/mail 4.2.4 instead of 4.2.3
+  (GHSA-7h6c-w5pr-rqg9: a valid From address could inject sendmail command-line options) and
+  tracy/tracy 2.12.3 instead of 2.12.2 (GHSA-r7v7-8r9m-ggc9: sensitive HTTP headers shown in
+  Markdown error reports). Rebuild and recreate `api` and `api-worker`.
+
 ## [1.3.1] - 2026-12-18
 
 ### Security
