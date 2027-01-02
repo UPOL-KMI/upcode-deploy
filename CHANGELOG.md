@@ -23,9 +23,11 @@ before that is in `git log` and `COMPATIBILITY.md`.
 - The API (`api`) ships league/commonmark 2.12.0 instead of 2.10.13 (GHSA-3jp3-hwvj-8g9p: a small
   Markdown document could exhaust the memory limit, and GHSA-5gh6-chcf-gvwv: unlimited fetching
   in the Embed extension). Rebuild and recreate `api` and `api-worker`.
-- The API (`api`) also ships latte/latte 3.1.12 instead of 3.1.9 (GHSA-9hh3-mgwh-gpj4, critical,
-  and GHSA-7395-733q-q47j: template sandbox bypasses, and GHSA-cgqg-446r-j2mv: the automatic
-  check of links skipped an address composed of several parts), nette/mail 4.2.4 instead of 4.2.3
+- The API (`api`) also ships latte/latte 3.1.13 instead of 3.1.9 (GHSA-9hh3-mgwh-gpj4, critical,
+  and GHSA-7395-733q-q47j: template sandbox bypasses, GHSA-cgqg-446r-j2mv: the automatic check
+  of links skipped an address composed of several parts, and GHSA-xx23-cf5r-g3pv: a value
+  printed in `<textarea>`, `<title>`, `<noscript>` or `<iframe>` could end the element),
+  nette/mail 4.2.4 instead of 4.2.3
   (GHSA-7h6c-w5pr-rqg9: a valid From address could inject sendmail command-line options) and
   tracy/tracy 2.12.3 instead of 2.12.2 (GHSA-r7v7-8r9m-ggc9: sensitive HTTP headers shown in
   Markdown error reports). Rebuild and recreate `api` and `api-worker`.
